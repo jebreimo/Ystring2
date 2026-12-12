@@ -10,7 +10,7 @@ cmake_minimum_required(VERSION 3.16)
 include(FetchContent)
 FetchContent_Declare(catch
     GIT_REPOSITORY "https://github.com/catchorg/Catch2.git"
-    GIT_TAG "v3.4.0"
+    GIT_TAG "v3.16.1"
     )
 FetchContent_MakeAvailable(catch)
 

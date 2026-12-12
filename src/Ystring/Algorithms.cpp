@@ -7,11 +7,12 @@
 //****************************************************************************
 #include "Ystring/Algorithms.hpp"
 
-#include "Ystring/DecodeUtf8.hpp"
-#include "EncodeUtf8.hpp"
+#include <cstdlib>
 #include "Ystring/CaseInsensitive.hpp"
 #include "Ystring/CodepointPredicates.hpp"
+#include "Ystring/DecodeUtf8.hpp"
 #include "AlgorithmUtilities.hpp"
+#include "EncodeUtf8.hpp"
 
 namespace ystring
 {

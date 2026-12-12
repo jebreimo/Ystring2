@@ -92,7 +92,7 @@ TEST_CASE("unescape_next with escaped octal characters")
     REQUIRE(str == R"(\3771\0)");
     c = ystring::unescape_next(str);
     REQUIRE(c);
-    REQUIRE(*c == u'\377');
+    REQUIRE(*c == U'\377');
     REQUIRE(str == R"(1\0)");
     c = ystring::unescape_next(str);
     REQUIRE(c);
@@ -119,11 +119,11 @@ TEST_CASE("unescape_next with UTF-8 char")
     std::string_view str = U8("ÆØ");
     auto c = ystring::unescape_next(str);
     REQUIRE(c);
-    REQUIRE(*c == u'Æ');
+    REQUIRE(*c == U'Æ');
     REQUIRE(str == U8("Ø"));
     c = ystring::unescape_next(str);
     REQUIRE(c);
-    REQUIRE(*c == u'Ø');
+    REQUIRE(*c == U'Ø');
     REQUIRE(str.empty());
 }
 
@@ -145,7 +145,7 @@ TEST_CASE("unescape_next with escaped newlines")
     std::string_view str = "\\\n\\\nF\\\n";
     auto c = ystring::unescape_next(str);
     REQUIRE(c);
-    REQUIRE(*c == u'F');
+    REQUIRE(*c == U'F');
     REQUIRE(str == "\\\n");
     c = ystring::unescape_next(str);
     REQUIRE(!c);
