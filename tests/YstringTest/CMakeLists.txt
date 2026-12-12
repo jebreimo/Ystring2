@@ -46,4 +46,11 @@ target_include_directories(YstringTest
 
 ystring_enable_all_warnings(YstringTest)
 
-add_test(NAME YstringTest COMMAND ${CMAKE_CURRENT_BINARY_DIR}/YstringTest)
+# Register each Catch2 TEST_CASE as a separate CTest test, so failures are
+# reported individually. PRE_TEST discovery avoids running the test binary
+# at build time (which matters when cross-compiling, e.g. with Emscripten).
+list(APPEND CMAKE_MODULE_PATH ${catch_SOURCE_DIR}/extras)
+include(Catch)
+catch_discover_tests(YstringTest
+    DISCOVERY_MODE PRE_TEST
+    )

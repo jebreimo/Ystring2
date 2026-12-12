@@ -10,28 +10,55 @@ env:
   # Customize the CMake build type here (Release, Debug, RelWithDebInfo, etc.)
   BUILD_TYPE: Release
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
+      # Let every OS finish, so a failure on one doesn't hide results on the others.
+      fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macOS-latest]
+        os: [windows-latest, ubuntu-latest, macos-latest]
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
 
     - name: Configure CMake
-      # Configure CMake in a 'build' subdirectory. `CMAKE_BUILD_TYPE` is only required if you are using a single-configuration generator such as make.
-      # See https://cmake.org/cmake/help/latest/variable/CMAKE_BUILD_TYPE.html?highlight=cmake_build_type
-      run: cmake -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}}
+      # `CMAKE_BUILD_TYPE` is only required for single-configuration generators such as make.
+      run: cmake -B ${{ github.workspace }}/build -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }}
 
     - name: Build
-      # Build your program with the given configuration
-      run: cmake --build ${{github.workspace}}/build --config ${{env.BUILD_TYPE}}
+      run: cmake --build ${{ github.workspace }}/build --config ${{ env.BUILD_TYPE }} --parallel
 
     - name: Test
-      working-directory: ${{github.workspace}}/build
-      # Execute tests defined by the CMake configuration.
-      # See https://cmake.org/cmake/help/latest/manual/ctest.1.html for more detail
-      run: ctest -C ${{env.BUILD_TYPE}}
+      working-directory: ${{ github.workspace }}/build
+      # Each Catch2 TEST_CASE is a separate CTest test (see catch_discover_tests).
+      # --output-on-failure prints the failed assertions with their expanded values,
+      # and --output-junit writes a per-test report for the steps below.
+      run: >
+        ctest -C ${{ env.BUILD_TYPE }}
+        --output-on-failure
+        --output-junit test-results.xml
 
+    - name: Report test results
+      if: ${{ !cancelled() }}
+      uses: mikepenz/action-junit-report@v5
+      with:
+        report_paths: build/test-results.xml
+        check_name: Test results (${{ matrix.os }})
+        # Use annotations and the job summary instead of a check run,
+        # so this also works for pull requests from forks (read-only token).
+        annotate_only: true
+        detailed_summary: true
+        include_passed: false
+
+    - name: Upload test results
+      if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: test-results-${{ matrix.os }}
+        path: build/test-results.xml
+        if-no-files-found: ignore
